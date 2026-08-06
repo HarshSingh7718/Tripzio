@@ -1017,6 +1017,7 @@ document.addEventListener("DOMContentLoaded", () => {
       input: document.getElementById("chatbot-input"),
     },
     isOpen: false,
+    apiKey: null,
 
     init() {
       this.elements.toggle.addEventListener("click", () => this.toggle());
@@ -1133,7 +1134,21 @@ document.addEventListener("DOMContentLoaded", () => {
     },
 
     async callGemini(prompt) {
-      const apiKey = ""; // Replace with your actual Gemini API key
+      if (!this.apiKey) {
+        try {
+          const envResponse = await fetch("./.env");
+          if (envResponse.ok) {
+            const envText = await envResponse.text();
+            const match = envText.match(/GEMINI_API_KEY\s*=\s*(.*)/);
+            if (match && match[1]) {
+              this.apiKey = match[1].trim().replace(/^["']|["']$/g, "");
+            }
+          }
+        } catch (e) {
+          console.warn("Could not load API key from .env file:", e);
+        }
+      }
+      const apiKey = this.apiKey || "";
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
 
       const systemPrompt =
